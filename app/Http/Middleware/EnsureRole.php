@@ -4,18 +4,34 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 class EnsureRole
 {
-    public function handle(Request $request, Closure $next, string $role): Response
+    public function handle(Request $request, Closure $next, string ...$roles): Response
     {
-        if (! $request->user()) {
+        $user = $request->user();
+
+        if (! $user) {
             return redirect()->route('login');
         }
 
-        if ($request->user()->role !== $role) {
-            abort(403, 'Unauthorized.');
+        // Kick out users who were deactivated after they logged in
+        if (! $user->is_active) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()->route('login')
+                ->withErrors(['email' => 'Your account is inactive.']);
+        }
+
+        // Wrong role: send them to their own dashboard instead of a 403
+        if (! in_array($user->role, $roles, true)) {
+            return redirect()->route(
+                $user->role === 'admin' ? 'admin.dashboard' : 'developer.dashboard'
+            );
         }
 
         return $next($request);

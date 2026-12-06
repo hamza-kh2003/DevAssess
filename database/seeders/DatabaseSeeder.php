@@ -17,9 +17,25 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+          User::updateOrCreate(
+        ['email' => 'admin@devassess.test'],
+        [
+            'name' => 'Admin',
+            'password' => 'password',   // hashed automatically by the 'hashed' cast
+            'role' => 'admin',
+            'is_active' => true,
+        ]
+    );
+
+    User::updateOrCreate(
+        ['email' => 'dev@devassess.test'],
+        [
+            'name' => 'Test Developer',
+            'password' => 'password',
+            'role' => 'developer',
+            'level' => 'junior',
+            'is_active' => true,
+        ]
+    );
     }
 }

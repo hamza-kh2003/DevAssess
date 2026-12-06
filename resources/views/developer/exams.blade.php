@@ -2,6 +2,12 @@
 
 @section('content')
 <main class="container py-5">
+    @if (session('success'))
+        <div class="alert alert-success border-0 shadow-sm rounded-3 mb-4">{{ session('success') }}</div>
+    @endif
+    @if (session('error'))
+        <div class="alert alert-danger border-0 shadow-sm rounded-3 mb-4">{{ session('error') }}</div>
+    @endif
     <div class="row mb-5 align-items-center">
         <div class="col-lg-5">
             <h2 class="fw-bold mb-2">Available Exams</h2>
@@ -80,11 +86,21 @@
                         </span>
                     </div>
 
-                    <div class="mt-auto">
-                        <a href="{{ route('developer.exams.instructions', $exam) }}"
-                           class="btn btn-primary w-100 shadow-sm py-2">
-                            Start Exam
-                        </a>
+                                        <div class="mt-auto">
+                        @if ($exam->has_in_progress)
+                            {{-- Already started: go straight back to the exam (start() resumes it) --}}
+                            <form action="{{ route('developer.exams.start', $exam) }}" method="POST">
+                                @csrf
+                                <button type="submit" class="btn btn-warning w-100 shadow-sm py-2 fw-bold">
+                                    <i class="bi bi-play-circle me-1"></i> Continue Exam
+                                </button>
+                            </form>
+                        @else
+                            <a href="{{ route('developer.exams.instructions', $exam->id) }}"
+                               class="btn btn-primary w-100 shadow-sm py-2">
+                                Start Exam
+                            </a>
+                        @endif
                     </div>
                 </div>
             </div>

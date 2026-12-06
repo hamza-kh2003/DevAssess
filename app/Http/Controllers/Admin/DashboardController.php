@@ -18,28 +18,29 @@ class DashboardController extends Controller
         $activeExams = Exam::where('is_active', true)->count();
         $totalFields = Field::count();
 
-        $completedResults = ExamResult::with(['user', 'exam.field'])
-            ->where('status', 'submitted')
+        // Stats are calculated in the database instead of loading every result into memory
+        $avgSuccessRate = (int) round((float) ExamResult::where('status', 'submitted')->avg('percentage'));
+        $passedCount = ExamResult::where('status', 'submitted')->where('passed', true)->count();
+        $failedCount = ExamResult::where('status', 'submitted')->where('passed', false)->count();
+
+        // withTrashed so results still show if the user/exam/field was soft-deleted
+        $recentResults = ExamResult::where('status', 'submitted')
+            ->with([
+                'user' => fn ($q) => $q->withTrashed(),
+                'exam' => fn ($q) => $q->withTrashed(),
+                'exam.field' => fn ($q) => $q->withTrashed(),
+            ])
+            ->latest('submitted_at')
+            ->take(5)
             ->get();
 
-        $avgPercentage = $completedResults->avg('percentage');
-        $avgSuccessRate = $avgPercentage !== null ? round((float) $avgPercentage) : 0;
+        // New developers in the last 7 days: one query instead of seven
+        $start = Carbon::today()->subDays(6);
 
-        $recentResults = $completedResults->sortByDesc('created_at')->take(5)->values();
-
-        $passedCount = 0;
-        $failedCount = 0;
-
-        foreach ($completedResults as $result) {
-            $passMark = $result->exam->pass_percentage ?? 70;
-            $percentage = $result->percentage ?? 0;
-
-            if ($percentage >= $passMark) {
-                $passedCount++;
-            } else {
-                $failedCount++;
-            }
-        }
+        $countsByDay = User::where('role', 'developer')
+            ->where('created_at', '>=', $start)
+            ->get(['created_at'])
+            ->countBy(fn ($user) => $user->created_at->toDateString());
 
         $growthLabels = [];
         $growthCounts = [];
@@ -47,9 +48,7 @@ class DashboardController extends Controller
         for ($i = 6; $i >= 0; $i--) {
             $date = Carbon::today()->subDays($i);
             $growthLabels[] = $date->format('D');
-            $growthCounts[] = User::where('role', 'developer')
-                ->whereDate('created_at', $date)
-                ->count();
+            $growthCounts[] = $countsByDay->get($date->toDateString(), 0);
         }
 
         return view('admin.dashboard', [

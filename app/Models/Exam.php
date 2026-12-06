@@ -67,6 +67,11 @@ class Exam extends Model
         return $this->hasMany(Question::class);
     }
 
+    public function instructions(): HasMany
+    {
+        return $this->hasMany(ExamInstruction::class)->orderBy('sort_order');
+    }
+
     public function results(): HasMany
     {
         return $this->hasMany(ExamResult::class);

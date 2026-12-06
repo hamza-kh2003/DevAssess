@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Developer\ExamAttemptController;
 use App\Http\Controllers\Admin\ExamController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\AuthController;
@@ -8,7 +9,7 @@ use App\Http\Controllers\Developer\ExamController as DevExamController;
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
-    Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1')->name('login.submit');
 });
 
 Route::post('/logout', [AuthController::class, 'logout'])
@@ -33,10 +34,10 @@ Route::get('/exams/{exam}/instructions', [DevExamController::class, 'instruction
         return view('developer.result');
     })->name('developer.result');
 
-    Route::get('/exam', function () {
-        return view('developer.exam');
-    })->name('developer.exam');
-
+        Route::post('/exams/{exam}/start', [ExamAttemptController::class, 'start'])->name('developer.exams.start');
+    Route::get('/attempts/{attempt}', [ExamAttemptController::class, 'show'])->name('developer.attempts.show');
+    Route::post('/attempts/{attempt}/submit', [ExamAttemptController::class, 'submit'])->name('developer.attempts.submit');
+    Route::get('/attempts/{attempt}/result', [ExamAttemptController::class, 'result'])->name('developer.attempts.result');
     Route::get('/profile', function () {
         return view('developer.profile');
     })->name('developer.profile');

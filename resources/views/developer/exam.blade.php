@@ -5,17 +5,17 @@
 @endphp
 
 @section('content')
-<!-- Sticky Exam Header -->
+    <!-- Sticky Exam Header -->
     <header class="navbar navbar-expand-lg border-bottom sticky-top py-3">
         <div class="container d-flex justify-content-between align-items-center">
             <div class="d-flex align-items-center">
                 <i class="bi bi-code-square text-primary fs-3 me-2"></i>
-                <h5 class="fw-bold mb-0 d-none d-md-block">React.js Advanced Patterns</h5>
+                <h5 class="fw-bold mb-0 d-none d-md-block">{{ $exam->title }}</h5>
             </div>
-            
+
             <div class="d-flex align-items-center bg-light px-4 py-2 rounded-4 shadow-sm border border-primary border-opacity-10">
                 <i class="bi bi-clock-history text-primary me-2 fs-4"></i>
-                <span id="timer" class="fw-bold fs-4 text-primary font-monospace">45:00</span>
+                <span id="timer" class="fw-bold fs-4 text-primary font-monospace">--:--</span>
             </div>
 
             <div>
@@ -25,79 +25,35 @@
             </div>
         </div>
     </header>
-<main class="container py-5">
-        <form id="examForm" action="result.html" method="GET">
+
+    <main class="container py-5">
+        <form id="examForm" action="{{ route('developer.attempts.submit', $attempt) }}" method="POST">
+            @csrf
             <div class="row g-4 d-flex justify-content-center">
                 <div class="col-lg-10">
-                    
-                    <!-- Question 1: Multiple Choice -->
-                    <div class="card p-5 border-0 shadow-sm mb-4 rounded-4">
-                        <div class="d-flex justify-content-between align-items-start mb-4">
-                            <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-bold">Question 1 of 30</span>
-                            <span class="text-muted small fw-medium">Points: 2.0</span>
-                        </div>
-                        <h4 class="fw-bold mb-4">What is the primary purpose of the `useMemo` hook in React?</h4>
-                        <div class="d-grid gap-3">
-                            <label class="form-check p-3 rounded-4 bg-light border-0 cursor-pointer d-flex align-items-center">
-                                <input class="form-check-input me-3 ms-0 mt-0" type="radio" name="q1" id="q1a" required>
-                                <span class="form-check-label">To perform side effects in functional components.</span>
-                            </label>
-                            <label class="form-check p-3 rounded-4 bg-light border-0 cursor-pointer d-flex align-items-center">
-                                <input class="form-check-input me-3 ms-0 mt-0" type="radio" name="q1" id="q1b">
-                                <span class="form-check-label">To memoize expensive calculations and prevent unnecessary re-renders.</span>
-                            </label>
-                            <label class="form-check p-3 rounded-4 bg-light border-0 cursor-pointer d-flex align-items-center">
-                                <input class="form-check-input me-3 ms-0 mt-0" type="radio" name="q1" id="q1c">
-                                <span class="form-check-label">To create a direct reference to a DOM elements.</span>
-                            </label>
-                            <label class="form-check p-3 rounded-4 bg-light border-0 cursor-pointer d-flex align-items-center">
-                                <input class="form-check-input me-3 ms-0 mt-0" type="radio" name="q1" id="q1d">
-                                <span class="form-check-label">To manage global state across the entire application.</span>
-                            </label>
-                        </div>
-                    </div>
 
-                    <!-- Question 2: True/False -->
-                    <div class="card p-5 border-0 shadow-sm mb-4 rounded-4">
-                        <div class="d-flex justify-content-between align-items-start mb-4">
-                            <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-bold">Question 2 of 30</span>
-                            <span class="text-muted small fw-medium">Points: 1.0</span>
-                        </div>
-                        <h4 class="fw-bold mb-4">True or False: React hooks can be used inside class components.</h4>
-                        <div class="d-grid gap-3">
-                            <label class="form-check p-3 rounded-4 bg-light border-0 cursor-pointer d-flex align-items-center">
-                                <input class="form-check-input me-3 ms-0 mt-0" type="radio" name="q2" id="q2t">
-                                <span class="form-check-label">True</span>
-                            </label>
-                            <label class="form-check p-3 rounded-4 bg-light border-0 cursor-pointer d-flex align-items-center">
-                                <input class="form-check-input me-3 ms-0 mt-0" type="radio" name="q2" id="q2f">
-                                <span class="form-check-label">False</span>
-                            </label>
-                        </div>
-                    </div>
+                    @foreach ($questions as $question)
+                        <div class="card p-5 border-0 shadow-sm mb-4 rounded-4">
+                            <div class="d-flex justify-content-between align-items-start mb-4">
+                                <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-bold">
+                                    Question {{ $loop->iteration }} of {{ $questions->count() }}
+                                </span>
+                                <span class="text-muted small fw-medium">Points: {{ $question->mark }}</span>
+                            </div>
 
-                    <!-- Question 3: Multiple Choice -->
-                    <div class="card p-5 border-0 shadow-sm mb-4 rounded-4">
-                        <div class="d-flex justify-content-between align-items-start mb-4">
-                            <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-bold">Question 3 of 30</span>
-                            <span class="text-muted small fw-medium">Points: 2.0</span>
+                            <h4 class="fw-bold mb-4">{{ $question->question_text }}</h4>
+
+                            <div class="d-grid gap-3">
+                                @foreach ($question->options as $option)
+                                    <label class="form-check p-3 rounded-4 bg-light border-0 cursor-pointer d-flex align-items-center">
+                                        <input class="form-check-input me-3 ms-0 mt-0" type="radio"
+                                               name="answers[{{ $question->id }}]" value="{{ $option->id }}">
+                                        <span class="form-check-label">{{ $option->option_text }}</span>
+                                    </label>
+                                @endforeach
+                            </div>
                         </div>
-                        <h4 class="fw-bold mb-4">Which of the following describes a "Controlled Component" in React?</h4>
-                        <div class="d-grid gap-3">
-                            <label class="form-check p-3 rounded-4 bg-light border-0 cursor-pointer d-flex align-items-center">
-                                <input class="form-check-input me-3 ms-0 mt-0" type="radio" name="q3" id="q3a">
-                                <span class="form-check-label">A component that maintains its own internal state.</span>
-                            </label>
-                            <label class="form-check p-3 rounded-4 bg-light border-0 cursor-pointer d-flex align-items-center">
-                                <input class="form-check-input me-3 ms-0 mt-0" type="radio" name="q3" id="q3b">
-                                <span class="form-check-label">A component whose value is driven by React state and updated via a change handler.</span>
-                            </label>
-                            <label class="form-check p-3 rounded-4 bg-light border-0 cursor-pointer d-flex align-items-center">
-                                <input class="form-check-input me-3 ms-0 mt-0" type="radio" name="q3" id="q3c">
-                                <span class="form-check-label">A component used for server-side rendering exclusively.</span>
-                            </label>
-                        </div>
-                    </div>
+                    @endforeach
 
                     <div class="text-end pt-4">
                         <button type="submit" class="btn btn-primary btn-lg shadow px-5 py-3 fw-bold">
@@ -118,45 +74,94 @@
                         <i class="bi bi-exclamation-octagon fs-1"></i>
                     </div>
                     <h4 class="fw-bold mb-3">Quit Exam?</h4>
-                    <p class="text-muted mb-4">Are you sure you want to quit? Your progress will not be saved and this will count as a failed attempt.</p>
+                    <p class="text-muted mb-4">Are you sure you want to quit? Your answers will not be saved and this will count as a failed attempt.</p>
                     <div class="d-flex gap-2">
                         <button type="button" class="btn btn-light w-100 py-2 rounded-3 fw-bold" data-bs-dismiss="modal">Cancel</button>
-                        <a href="dashboard.html" class="btn btn-danger w-100 py-2 rounded-3 fw-bold">Yes, Quit</a>
+                        {{-- Quit = submit with no answers --}}
+                        <form id="quitForm" action="{{ route('developer.attempts.submit', $attempt) }}" method="POST" class="w-100">
+                            @csrf
+                            <button type="submit" class="btn btn-danger w-100 py-2 rounded-3 fw-bold">Yes, Quit</button>
+                        </form>
                     </div>
                 </div>
             </div>
         </div>
     </div>
+@endsection
 
-    <!-- Bootstrap 5 JS Bundle -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    
-    <!-- Simple JS Timer -->
-    <script>
-        const durationInMinutes = 45;
-        let time = durationInMinutes * 60;
-        const timerElement = document.getElementById('timer');
+@section('js')
+<script>
+    const form = document.getElementById('examForm');
+    const timerElement = document.getElementById('timer');
+    const storageKey = 'exam-attempt-{{ $attempt->id }}';
+    const totalQuestions = {{ $questions->count() }};
 
-        function updateTimer() {
-            const minutes = Math.floor(time / 60);
-            let seconds = time % 60;
-            seconds = seconds < 10 ? '0' + seconds : seconds;
-            
-            timerElement.innerHTML = `${minutes}:${seconds}`;
+    // Deadline based on the server's remaining seconds
+    const deadline = Date.now() + @json($remainingSeconds) * 1000;
+    let submitting = false;
 
-            if (time <= 300) { // 5 minutes left
-                timerElement.classList.remove('text-primary');
-                timerElement.classList.add('text-danger');
-            }
+    // ---------- Keep answers after a page refresh ----------
+    const saved = JSON.parse(localStorage.getItem(storageKey) || '{}');
 
-            if (time === 0) {
-                clearInterval(timerInterval);
-                alert('Time is up! Your exam will be submitted automatically.');
-                document.getElementById('examForm').submit();
-            }
-            time--;
+    Object.entries(saved).forEach(([name, value]) => {
+        const input = form.querySelector(`input[name="${name}"][value="${value}"]`);
+        if (input) input.checked = true;
+    });
+
+    form.addEventListener('change', (e) => {
+        if (e.target.type !== 'radio') return;
+        saved[e.target.name] = e.target.value;
+        localStorage.setItem(storageKey, JSON.stringify(saved));
+    });
+
+    // ---------- Submit ----------
+    function submitExam() {
+        if (submitting) return;
+        submitting = true;
+        localStorage.removeItem(storageKey);
+        form.submit(); // does not trigger the 'submit' event below
+    }
+
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        const answered = form.querySelectorAll('input[type="radio"]:checked').length;
+        if (answered < totalQuestions &&
+            !confirm(`You answered ${answered} of ${totalQuestions} questions. Submit anyway?`)) {
+            return;
         }
 
-        const timerInterval = setInterval(updateTimer, 1000);
-    </script>
-    @endsection
+        submitExam();
+    });
+
+    document.getElementById('quitForm').addEventListener('submit', () => {
+        localStorage.removeItem(storageKey);
+    });
+
+    // ---------- Timer ----------
+    function secondsLeft() {
+        return Math.max(0, Math.round((deadline - Date.now()) / 1000));
+    }
+
+    function renderTimer() {
+        const left = secondsLeft();
+        const minutes = Math.floor(left / 60);
+        const seconds = String(left % 60).padStart(2, '0');
+        timerElement.textContent = `${minutes}:${seconds}`;
+
+        if (left <= 300) { // last 5 minutes
+            timerElement.classList.remove('text-primary');
+            timerElement.classList.add('text-danger');
+        }
+
+        if (left === 0) {
+            clearInterval(timerInterval);
+            timerElement.textContent = 'Time is up!';
+            submitExam(); // auto submit
+        }
+    }
+
+    const timerInterval = setInterval(renderTimer, 1000);
+    renderTimer();
+</script>
+@endsection

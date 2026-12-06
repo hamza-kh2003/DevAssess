@@ -111,6 +111,36 @@
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
+
+                        <div class="col-md-12">
+                            @php
+                                $oldInstructions = old('instructions');
+                                if (! is_array($oldInstructions) || count($oldInstructions) === 0) {
+                                    $oldInstructions = [''];
+                                }
+                            @endphp
+
+                            <label class="form-label fw-medium">Instructions</label>
+
+                            <div id="instructionContainer">
+                                @foreach ($oldInstructions as $instructionText)
+                                    <div class="input-group mb-2 instruction-row">
+                                        <span class="input-group-text fw-bold instruction-number">{{ $loop->iteration }}</span>
+                                        <input type="text" name="instructions[]" value="{{ $instructionText }}"
+                                               class="form-control @error('instructions.' . $loop->index) is-invalid @enderror"
+                                               placeholder="e.g. Do not refresh the page during the exam." maxlength="500">
+                                        <button type="button" class="btn btn-outline-danger" onclick="removeInstruction(this)">
+                                            <i class="bi bi-x-lg"></i>
+                                        </button>
+                                    </div>
+                                @endforeach
+                            </div>
+
+                            <button type="button" class="btn btn-outline-primary btn-sm fw-bold border-0" onclick="addInstruction()">
+                                <i class="bi bi-plus-circle me-1"></i> Add Instruction
+                            </button>
+                            <div class="form-text">Developers will see these before starting the exam. Press Enter to add the next one. Empty rows are ignored.</div>
+                        </div>
                     </div>
                 </div>
 
@@ -189,7 +219,7 @@
                                                     <input type="text" name="questions[{{ $qId }}][options][{{ $optIdx }}]"
                                                            value="{{ $optText }}"
                                                            class="form-control bg-light"
-                                                           placeholder="{{ $optIdx === 0 ? 'Option ' . $letter . ' (Correct Answer)' : 'Option ' . $letter }}"
+                                                           placeholder="Option {{ $letter }}"
                                                            required>
                                                 </div>
                                                 <div class="col-1">
@@ -335,9 +365,7 @@
             }
             if (textInput) {
                 textInput.name = `questions[${qId}][options][${idx}]`;
-                textInput.placeholder = idx === 0
-                    ? `Option ${alphabet} (Correct Answer)`
-                    : `Option ${alphabet}`;
+                textInput.placeholder = `Option ${alphabet}`;
             }
         });
     }
@@ -402,7 +430,7 @@
                         </div>
                         <div class="col-10">
                             <input type="text" name="questions[${qId}][options][0]" class="form-control bg-light"
-                                   placeholder="Option A (Correct Answer)" required>
+                                   placeholder="Option A" required>
                         </div>
                         <div class="col-1"></div>
                     </div>
@@ -474,5 +502,58 @@
         container.appendChild(div);
         refreshQuestionNumbers();
     }
+
+    // ---------- Instructions ----------
+    function refreshInstructionNumbers() {
+        document.querySelectorAll('#instructionContainer .instruction-number')
+            .forEach((el, idx) => el.innerText = idx + 1);
+    }
+
+    function addInstruction() {
+        const container = document.getElementById('instructionContainer');
+
+        const div = document.createElement('div');
+        div.className = 'input-group mb-2 instruction-row';
+        div.innerHTML = `
+            <span class="input-group-text fw-bold instruction-number"></span>
+            <input type="text" name="instructions[]" class="form-control"
+                   placeholder="e.g. Do not refresh the page during the exam." maxlength="500">
+            <button type="button" class="btn btn-outline-danger" onclick="removeInstruction(this)">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        `;
+
+        container.appendChild(div);
+        refreshInstructionNumbers();
+        div.querySelector('input').focus();
+    }
+
+    function removeInstruction(btn) {
+        const rows = document.querySelectorAll('#instructionContainer .instruction-row');
+
+        // Keep at least one row: just clear it instead of removing it
+        if (rows.length <= 1) {
+            rows[0].querySelector('input').value = '';
+            return;
+        }
+
+        btn.closest('.instruction-row').remove();
+        refreshInstructionNumbers();
+    }
+
+    // Enter in an instruction adds a new row instead of submitting the form
+    document.getElementById('instructionContainer').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && e.target.name === 'instructions[]') {
+            e.preventDefault();
+            addInstruction();
+        }
+    });
+
+    // Prevent double submit (setTimeout so name="action" is still sent)
+    document.getElementById('examCreateForm').addEventListener('submit', function () {
+        setTimeout(() => {
+            document.querySelectorAll('button[type="submit"]').forEach(b => b.disabled = true);
+        }, 0);
+    });
 </script>
 @endsection

@@ -61,7 +61,7 @@
             <div class="card p-4 h-100">
                 <div class="d-flex justify-content-between align-items-start mb-3">
                     <div>
-                        <p class="text-muted small fw-bold text-uppercase mb-1">Avg Success Rate</p>
+                        <p class="text-muted small fw-bold text-uppercase mb-1">Avg Score</p>
                         <h3 class="fw-bold mb-0">{{ $avgSuccessRate }}%</h3>
                     </div>
                     <div class="stat-card-icon bg-info bg-opacity-10 text-info">
@@ -98,6 +98,8 @@
                                 <th class="ps-4 py-3">Developer Name</th>
                                 <th class="py-3">Exam / Field</th>
                                 <th class="py-3">Score</th>
+                                <th class="py-3">Tota_Mark</th>
+                                <th class="py-3">Score</th>
                                 <th class="py-3 pe-4 text-end">Action</th>
                             </tr>
                         </thead>
@@ -106,8 +108,10 @@
                                 @php
                                     $devName = $result->user->name ?? 'Developer';
                                     $examLabel = $result->exam->title ?? ($result->exam->field->name ?? 'Assessment');
-                                    $score = (int) ($result->score ?? 0);
-                                    $passed = $score >= ($result->exam->pass_percentage ?? 70);
+                                    $examScore = $result->score ?? 0;
+                                    $examTotal=$result->total_marks ?? 0;
+                                    $percentage = (int) round((float) $result->percentage);
+                                    $passed = (bool) $result->passed;
                                 @endphp
                                 <tr>
                                     <td class="ps-4">
@@ -118,9 +122,12 @@
                                         </div>
                                     </td>
                                     <td>{{ $examLabel }}</td>
+                                    <td>{{ $examScore }}</td>
+                                    <td>{{ $examTotal }}</td>
+                                     
                                     <td>
                                         <span class="fw-bold {{ $passed ? 'text-success' : 'text-danger' }}">
-                                            {{ $score }}%
+                                            {{ $percentage }}%
                                         </span>
                                     </td>
                                     <td class="text-end pe-4">

@@ -12,10 +12,20 @@ class ExamController extends Controller
 {
     public function index(Request $request): View
     {
+        $userId = $request->user()->id;
+
         $query = Exam::query()
             ->with('field')
             ->withCount('questions')
-            ->where('is_active', true);
+            ->where('is_active', true)
+            // Hide exams this developer already finished (they appear in History)
+            ->whereDoesntHave('results', fn ($q) => $q
+                ->where('user_id', $userId)
+                ->where('status', '!=', 'in_progress'))
+            // Mark exams this developer started but didn't finish
+            ->withExists(['results as has_in_progress' => fn ($q) => $q
+                ->where('user_id', $userId)
+                ->where('status', 'in_progress')]);
 
         if ($request->filled('search')) {
             $search = trim($request->string('search')->toString());
@@ -39,11 +49,19 @@ class ExamController extends Controller
         return view('developer.exams', compact('exams', 'fields'));
     }
 
-    public function instructions(Exam $exam): View
+        public function instructions(Exam $exam): View
     {
-        abort_unless($exam->is_active, 404);
+        // Active AND inside the starts_at / ends_at window
+        abort_unless($exam->isAvailableNow(), 404);
 
-        $exam->load('field')->loadCount('questions');
+        $exam->load(['field', 'instructions'])
+            ->loadCount([
+                'questions',
+                'questions as mcq_count' => fn ($q) => $q->where('type', 'mcq'),
+                'questions as true_false_count' => fn ($q) => $q->where('type', 'true_false'),
+            ])
+            ->loadSum('questions', 'mark');
+            
 
         return view('developer.instructions', compact('exam'));
     }
