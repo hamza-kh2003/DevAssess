@@ -23,8 +23,20 @@
                         </div>
                         <div class="col-md-4">
                             <div class="text-center p-3 bg-light rounded-4">
-                                <h6 class="text-muted small fw-bold text-uppercase mb-2">Questions</h6>
+                                <h6 class="text-muted small fw-bold text-uppercase mb-2">All Questions</h6>
                                 <h5 class="fw-bold mb-0">{{ $exam->questions_count }} Questions</h5>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-center p-3 bg-light rounded-4">
+                                <h6 class="text-muted small fw-bold text-uppercase mb-2">Multiple Choice Questions</h6>
+                                <h5 class="fw-bold mb-0">{{ $exam->mcq_count }} Questions </h5>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-center p-3 bg-light rounded-4">
+                                <h6 class="text-muted small fw-bold text-uppercase mb-2">True/False Questions</h6>
+                                <h5 class="fw-bold mb-0">{{ $exam->true_false_count }} Questions </h5>
                             </div>
                         </div>
                         <div class="col-md-4">

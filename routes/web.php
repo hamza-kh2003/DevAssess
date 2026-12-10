@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Developer\ExamAttemptController;
+use App\Http\Controllers\Admin\ResultController;
 use App\Http\Controllers\Admin\ExamController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\AuthController;
@@ -54,9 +55,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         return view('admin.exams-management');
     })->name('exams-management');
 
-    Route::get('/developer-results', function () {
-        return view('admin.developer-results');
-    })->name('developer-results');
+      Route::get('/developer-results', [ResultController::class, 'index'])->name('developer-results');
+    Route::get('/developer-results/export', [ResultController::class, 'export'])->name('developer-results.export');
 
     Route::get('/developers', function () {
         return view('admin.developers');
